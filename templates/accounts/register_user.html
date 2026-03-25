@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Register - AppointEase{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 520px;">
+        <div class="auth-logo">
+            <h1><i class="fas fa-user-plus"></i> Create Account</h1>
+            <p>Join as a User to book appointments</p>
+        </div>
+
+        <div class="auth-tabs">
+            <a href="{% url 'accounts:login' %}" class="auth-tab">Login</a>
+            <a href="{% url 'accounts:register' %}" class="auth-tab active">Register as User</a>
+            <a href="{% url 'accounts:register_provider' %}" class="auth-tab">Provider</a>
+        </div>
+
+        <form method="post" id="registerForm" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="id_username"><i class="fas fa-user"></i> Username</label>
+                <input type="text" name="username" id="id_username"
+                    class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+                    placeholder="Choose a username" value="{{ form.username.value|default:'' }}" required>
+                {% for err in form.username.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_email"><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" name="email" id="id_email"
+                    class="form-control{% if form.email.errors %} is-invalid{% endif %}" placeholder="your@email.com"
+                    value="{{ form.email.value|default:'' }}" required>
+                {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_phone"><i class="fas fa-phone"></i> Phone (optional)</label>
+                <input type="tel" name="phone" id="id_phone" class="form-control" placeholder="+91 9876543210"
+                    value="{{ form.phone.value|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password1"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" name="password1" id="id_password1"
+                    class="form-control{% if form.password1.errors %} is-invalid{% endif %}"
+                    placeholder="At least 8 characters" required>
+                {% for err in form.password1.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password2"><i class="fas fa-lock"></i> Confirm Password</label>
+                <input type="password" name="password2" id="id_password2"
+                    class="form-control{% if form.password2.errors %} is-invalid{% endif %}"
+                    placeholder="Repeat your password" required>
+                {% for err in form.password2.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="text-center mt-3" style="color: var(--text-muted); font-size: 0.875rem;">
+            Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

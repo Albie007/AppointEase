@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment - AppointEase{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 1.5rem;max-width:640px;">
+    <div class="page-header">
+        <h1>Confirm Booking</h1>
+    </div>
+    <div class="card mb-3" style="background:linear-gradient(135deg,rgba(79,70,229,0.1),rgba(6,182,212,0.05));border-color:rgba(79,70,229,0.3);">
+        <div class="card-header">Slot Details</div>
+        <div class="provider-info-row"><span class="provider-info-label">Provider</span><span class="provider-info-value fw-bold">{{ slot.provider.get_full_name|default:slot.provider.username }}</span></div>
+        <div class="provider-info-row"><span class="provider-info-label">Service</span><span class="provider-info-value">{{ selected_service.service_name }}</span></div>
+        <div class="provider-info-row"><span class="provider-info-label">Date</span><span class="provider-info-value">{{ slot.date|date:"l, F d, Y" }}</span></div>
+        <div class="provider-info-row"><span class="provider-info-label">Time</span><span class="provider-info-value">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</span></div>
+        {% if selected_service.price %}
+        <div class="provider-info-row"><span class="provider-info-label">Price</span><span class="provider-info-value">{{ selected_service.price }}</span></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Additional Notes</div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% for err in field.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="inline-actions mt-3">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calendar-check"></i> Confirm Booking
+                </button>
+                <a href="{% url 'appointments:provider_detail' slot.provider.id %}?date={{ slot.date|date:'Y-m-d' }}&service={{ selected_service.id }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - AppointEase{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">My Account</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:user_dashboard' %}" class="active"><span class="icon">📊</span>
+                        Dashboard</a></li>
+                <li><a href="{% url 'services:category_list' %}"><span class="icon">📁</span> Browse Services</a></li>
+                <li><a href="{% url 'appointments:browse_providers' %}"><span class="icon">🔍</span> Find Providers</a>
+                </li>
+                <li><a href="{% url 'appointments:my_appointments' %}"><span class="icon">📅</span> My Bookings</a></li>
+                <li><a href="{% url 'accounts:edit_profile' %}"><span class="icon">👤</span> Edit Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>👋 Welcome, {{ user.get_full_name|default:user.username }}</h1>
+            <p>Here's your appointment overview</p>
+        </div>
+        <div class="grid grid-4" style="gap:1rem;">
+            <div class="stat-card blue">
+                <div class="stat-icon">📋</div>
+                <div class="stat-number">{{ stats.total }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-number">{{ stats.pending }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number">{{ stats.approved }}</div>
+                <div class="stat-label">Approved</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-number">{{ stats.completed }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="grid grid-2 mt-4" style="gap:1rem;">
+            <a href="{% url 'appointments:browse_providers' %}" class="card"
+                style="display:flex;align-items:center;gap:1.25rem;text-decoration:none;">
+                <span style="font-size:2.5rem;">🔍</span>
+                <div>
+                    <div class="fw-bold" style="font-size:1.1rem;">Find a Provider</div>
+                    <div class="fs-sm text-muted">Browse verified service providers</div>
+                </div>
+            </a>
+            <a href="{% url 'services:category_list' %}" class="card"
+                style="display:flex;align-items:center;gap:1.25rem;text-decoration:none;">
+                <span style="font-size:2.5rem;">📁</span>
+                <div>
+                    <div class="fw-bold" style="font-size:1.1rem;">Browse Services</div>
+                    <div class="fs-sm text-muted">Explore service categories</div>
+                </div>
+            </a>
+        </div>
+        <div class="mt-4">
+            <div class="flex-between mb-2">
+                <h2 class="section-title" style="margin-bottom:0;">Recent Bookings</h2>
+                <a href="{% url 'appointments:my_appointments' %}" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            {% if appointments %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                        <tr>
+                            <td>{{ apt.provider.get_full_name|default:apt.provider.username }}</td>
+                            <td>{{ apt.service.service_name|default:apt.service_category.name|default:"N/A" }}</td>
+                            <td>{{ apt.date }}</td>
+                            <td>{{ apt.time_slot }}</td>
+                            <td><span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span></td>
+                            <td>
+                                {% if apt.status in "PENDING,APPROVED" %}
+                                <a href="{% url 'appointments:cancel_appointment' apt.id %}"
+                                    class="btn btn-danger btn-sm">Cancel</a>
+                                {% else %}<span class="text-muted fs-sm">—</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">📅</div>
+                <h3>No bookings yet</h3>
+                <a href="{% url 'appointments:browse_providers' %}" class="btn btn-primary mt-2">Book Your First
+                    Appointment</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

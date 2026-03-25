@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Provider Detail - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='providers' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>{{ profile.user.username }}</h1>
+            <p>Provider profile review, availability activity, and appointment history.</p>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="card">
+                <div class="card-header">Profile</div>
+                <div class="admin-summary-row"><span>Status</span><span class="badge badge-{{ profile.verification_status|lower }}">{{ profile.verification_status }}</span></div>
+                <div class="admin-summary-row"><span>Category</span><strong>{{ profile.service_category.name|default:"Unassigned" }}</strong></div>
+                <div class="admin-summary-row"><span>Qualification</span><strong>{{ profile.qualification }}</strong></div>
+                <div class="admin-summary-row"><span>Experience</span><strong>{{ profile.experience }} years</strong></div>
+                <div class="admin-summary-row"><span>Phone</span><strong>{{ profile.phone }}</strong></div>
+                <div class="admin-summary-row"><span>Email</span><strong>{{ profile.user.email }}</strong></div>
+                <div class="admin-summary-row"><span>Joined</span><strong>{{ profile.created_at|date:"M d, Y" }}</strong></div>
+                <p class="fs-sm text-muted mt-2">{{ profile.about|default:"No profile summary provided." }}</p>
+                <form method="post" action="{% url 'accounts:admin_verify_provider' profile.id %}" class="inline-actions mt-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if profile.verification_status != 'APPROVED' %}
+                    <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                    {% endif %}
+                    {% if profile.verification_status != 'REJECTED' %}
+                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                    {% endif %}
+                    <a href="{% url 'accounts:admin_user_detail' profile.user.id %}" class="btn btn-secondary btn-sm">User account</a>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Appointment Summary</div>
+                <div class="admin-summary-row"><span>Total</span><strong>{{ appointment_stats.total }}</strong></div>
+                <div class="admin-summary-row"><span>Pending</span><strong>{{ appointment_stats.pending }}</strong></div>
+                <div class="admin-summary-row"><span>Approved</span><strong>{{ appointment_stats.approved }}</strong></div>
+                <div class="admin-summary-row"><span>Completed</span><strong>{{ appointment_stats.completed }}</strong></div>
+                <div class="admin-summary-row"><span>Cancelled</span><strong>{{ appointment_stats.cancelled }}</strong></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Availability Summary</div>
+                <div class="admin-summary-row"><span>Total slots</span><strong>{{ availability_stats.total }}</strong></div>
+                <div class="admin-summary-row"><span>Open slots</span><strong>{{ availability_stats.open }}</strong></div>
+                <div class="admin-summary-row"><span>Booked slots</span><strong>{{ availability_stats.booked }}</strong></div>
+                <div class="admin-summary-row"><span>Account status</span>{% if profile.user.is_suspended %}<span class="badge badge-rejected">Suspended</span>{% else %}<span class="badge badge-approved">Active</span>{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2 mt-4">
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Recent Appointments</h2>
+                    <a href="{% url 'accounts:admin_all_appointments' %}?search={{ profile.user.username }}" class="btn btn-secondary btn-sm">Search all</a>
+                </div>
+                {% if appointments %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Schedule</th>
+                                <th>Service</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment.user.username }}</td>
+                                <td><a href="{% url 'accounts:admin_appointment_detail' appointment.id %}">{{ appointment.date }} | {{ appointment.time_slot }}</a></td>
+                                <td>{{ appointment.service_category.name|default:"Unassigned" }}</td>
+                                <td><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <div class="icon"><i class="fas fa-calendar-xmark"></i></div>
+                    <h3>No appointments yet</h3>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Upcoming Availability</h2>
+                </div>
+                {% if availability %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for slot in availability %}
+                            <tr>
+                                <td>{{ slot.date }}</td>
+                                <td>{{ slot.start_time }} - {{ slot.end_time }}</td>
+                                <td>{% if slot.is_booked %}<span class="badge badge-approved">Booked</span>{% else %}<span class="badge badge-pending">Open</span>{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <div class="icon"><i class="fas fa-clock"></i></div>
+                    <h3>No availability slots available</h3>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

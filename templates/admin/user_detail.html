@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}User Detail - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='users' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>{{ managed_user.username }}</h1>
+            <p>Detailed account view for admin review and moderation.</p>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="card">
+                <div class="card-header">Account</div>
+                <div class="admin-summary-row"><span>Role</span><span
+                        class="badge badge-{{ managed_user.role|lower }}">{{ managed_user.role }}</span></div>
+                <div class="admin-summary-row"><span>Email</span><strong>{{ managed_user.email|default:"Not provided"
+                        }}</strong></div>
+                <div class="admin-summary-row"><span>Phone</span><strong>{{ managed_user.phone|default:"Not provided"
+                        }}</strong></div>
+                <div class="admin-summary-row"><span>Status</span>{% if managed_user.is_suspended %}<span
+                        class="badge badge-rejected">Suspended</span>{% else %}<span
+                        class="badge badge-approved">Active</span>{% endif %}</div>
+                <div class="admin-summary-row"><span>Joined</span><strong>{{ managed_user.date_joined|date:"M d, Y"
+                        }}</strong></div>
+                <div class="inline-actions mt-3">
+                    <form method="post" action="{% url 'accounts:admin_suspend_user' managed_user.id %}"
+                        style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit"
+                            class="btn {% if managed_user.is_suspended %}btn-success{% else %}btn-warning{% endif %} btn-sm"
+                            onclick="return confirmAction('Change suspension status for {{ managed_user.username }}?')">
+                            {% if managed_user.is_suspended %}Unsuspend{% else %}Suspend{% endif %}
+                        </button>
+                    </form>
+                    {% if managed_user.role == 'PROVIDER' and provider_profile %}
+                    <a href="{% url 'accounts:admin_provider_detail' provider_profile.id %}"
+                        class="btn btn-secondary btn-sm">Provider profile</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Appointment Summary</div>
+                <div class="admin-summary-row"><span>Total</span><strong>{{ appointment_stats.total }}</strong></div>
+                <div class="admin-summary-row"><span>Pending</span><strong>{{ appointment_stats.pending }}</strong>
+                </div>
+                <div class="admin-summary-row"><span>Approved</span><strong>{{ appointment_stats.approved }}</strong>
+                </div>
+                <div class="admin-summary-row"><span>Completed</span><strong>{{ appointment_stats.completed }}</strong>
+                </div>
+                <div class="admin-summary-row"><span>Cancelled</span><strong>{{ appointment_stats.cancelled }}</strong>
+                </div>
+            </div>
+
+            {% if managed_user.role == 'PROVIDER' %}
+            <div class="card">
+                <div class="card-header">Availability Summary</div>
+                <div class="admin-summary-row"><span>Total slots</span><strong>{{ availability_stats.total }}</strong>
+                </div>
+                <div class="admin-summary-row"><span>Open slots</span><strong>{{ availability_stats.open }}</strong>
+                </div>
+                <div class="admin-summary-row"><span>Booked slots</span><strong>{{ availability_stats.booked }}</strong>
+                </div>
+                {% if provider_profile %}
+                <div class="admin-summary-row"><span>Verification</span><span
+                        class="badge badge-{{ provider_profile.verification_status|lower }}">{{
+                        provider_profile.verification_status }}</span></div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card mt-4">
+            <div class="flex-between mb-2">
+                <h2 class="section-title" style="margin-bottom:0;">Recent Appointments</h2>
+                <a href="{% url 'accounts:admin_all_appointments' %}?search={{ managed_user.username }}"
+                    class="btn btn-secondary btn-sm">Search all</a>
+            </div>
+            {% if appointments %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Provider</th>
+                            <th>Service</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.user.username }}</td>
+                            <td>{{ appointment.provider.username }}</td>
+                            <td>{{ appointment.service_category.name|default:"Unassigned" }}</td>
+                            <td><a href="{% url 'accounts:admin_appointment_detail' appointment.id %}">{{
+                                    appointment.date }} | {{ appointment.time_slot }}</a></td>
+                            <td><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:2rem 1rem;">
+                <div class="icon"><i class="fas fa-calendar-xmark"></i></div>
+                <h3>No appointments linked to this account</h3>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Requests - Provider{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}"><span class="icon">🗓️</span> Schedule</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}"><span class="icon">🧰</span> Services</a></li>
+                <li><a href="{% url 'appointments:provider_appointments' %}" class="active"><span class="icon">📅</span> Appointments</a></li>
+                <li><a href="{% url 'accounts:provider_edit_profile' %}"><span class="icon">👤</span> My Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Appointment Requests</h1>
+            <p>Review pending requests, upcoming bookings, and completed history.</p>
+        </div>
+        <div class="pill-tabs">
+            <a href="{% url 'appointments:provider_appointments' %}" class="pill-tab {% if not status_filter %}active{% endif %}">All</a>
+            <a href="?status=PENDING" class="pill-tab {% if status_filter == 'PENDING' %}active{% endif %}">Pending</a>
+            <a href="?status=APPROVED" class="pill-tab {% if status_filter == 'APPROVED' %}active{% endif %}">Approved</a>
+            <a href="?status=COMPLETED" class="pill-tab {% if status_filter == 'COMPLETED' %}active{% endif %}">Completed</a>
+            <a href="?status=CANCELLED" class="pill-tab {% if status_filter == 'CANCELLED' %}active{% endif %}">Cancelled</a>
+            <a href="?status=REJECTED" class="pill-tab {% if status_filter == 'REJECTED' %}active{% endif %}">Rejected</a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time Slot</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ apt.user.get_full_name|default:apt.user.username }}</div>
+                            <div class="fs-sm text-muted">{{ apt.user.email }}</div>
+                        </td>
+                        <td>{{ apt.service.service_name|default:apt.service_category.name|default:"General" }}</td>
+                        <td>{{ apt.date }}</td>
+                        <td>{{ apt.time_slot }}</td>
+                        <td><span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span></td>
+                        <td>
+                            <form method="post" action="{% url 'appointments:update_appointment_status' apt.id %}" class="inline-actions">
+                                {% csrf_token %}
+                                {% if apt.status == 'PENDING' %}
+                                <button type="submit" name="status" value="APPROVED" class="btn btn-success btn-sm">Approve</button>
+                                <button type="submit" name="status" value="REJECTED" class="btn btn-danger btn-sm">Reject</button>
+                                {% elif apt.status == 'APPROVED' %}
+                                <button type="submit" name="status" value="COMPLETED" class="btn btn-primary btn-sm">Complete</button>
+                                <button type="submit" name="status" value="CANCELLED" class="btn btn-warning btn-sm">Cancel</button>
+                                {% else %}<span class="text-muted fs-sm">—</span>{% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No appointments found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if appointments.has_other_pages %}
+        <div class="pagination">
+            {% if appointments.has_previous %}<a href="?page={{ appointments.previous_page_number }}&status={{ status_filter }}">Prev</a>{% endif %}
+            <span class="current">{{ appointments.number }} / {{ appointments.paginator.num_pages }}</span>
+            {% if appointments.has_next %}<a href="?page={{ appointments.next_page_number }}&status={{ status_filter }}">Next</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

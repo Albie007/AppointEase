@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Application Pending - AppointEase{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="pending-card card">
+        {% if profile.verification_status == 'PENDING' %}
+        <div class="pending-icon">⏳</div>
+        <h2>Application Under Review</h2>
+        <p>Your provider application has been submitted and is currently being reviewed by our admin team. You'll be
+            able to access the dashboard once approved.</p>
+        <div class="badge badge-pending" style="font-size:0.9rem;padding:0.5rem 1rem;">Status: Pending Approval</div>
+        {% elif profile.verification_status == 'REJECTED' %}
+        <div class="pending-icon">❌</div>
+        <h2>Application Rejected</h2>
+        <p>Unfortunately, your provider application has been rejected. Please contact the admin for more information.
+        </p>
+        <div class="badge badge-rejected" style="font-size:0.9rem;padding:0.5rem 1rem;">Status: Rejected</div>
+        {% endif %}
+        <br /><br />
+        <div class="inline-actions" style="justify-content:center;">
+        <a href="{% url 'accounts:provider_login' %}" class="btn btn-primary">
+            <i class="fas fa-right-to-bracket"></i> Provider Login
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="btn btn-secondary">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

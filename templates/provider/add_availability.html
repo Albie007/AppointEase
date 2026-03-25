@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Add Slot - Provider{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}"><span class="icon">🕐</span> Availability</a>
+                </li>
+                <li><a href="{% url 'appointments:add_availability' %}" class="active"><span class="icon">➕</span> Add
+                        Slot</a></li>
+                <li><a href="{% url 'appointments:provider_appointments' %}"><span class="icon">📅</span>
+                        Appointments</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>➕ Add Availability Slot</h1>
+        </div>
+        <div class="card" style="max-width:500px;">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% for err in field.errors %}
+                    <div class="invalid-feedback" style="display:block;">{{ err }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <div class="flex gap-1 mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Slot</button>
+                    <a href="{% url 'appointments:manage_availability' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

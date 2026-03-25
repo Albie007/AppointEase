@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='users' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Manage Users</h1>
+            <p>Review account status, role distribution, and open each profile for more detail.</p>
+        </div>
+
+        <div class="grid grid-3 mb-3">
+            <div class="card">
+                <div class="fs-sm text-muted">Total accounts</div>
+                <div class="stat-number" style="font-size:2rem;">{{ user_counts.all }}</div>
+            </div>
+            <div class="card">
+                <div class="fs-sm text-muted">Active accounts</div>
+                <div class="stat-number" style="font-size:2rem;">{{ user_counts.active }}</div>
+            </div>
+            <div class="card">
+                <div class="fs-sm text-muted">Suspended accounts</div>
+                <div class="stat-number" style="font-size:2rem;">{{ user_counts.suspended }}</div>
+            </div>
+        </div>
+
+        <form method="get" class="search-bar">
+            <input type="text" name="search" class="form-control" placeholder="Search username or email"
+                value="{{ search }}">
+            <select name="role" class="form-control" style="max-width:160px;">
+                <option value="">All roles</option>
+                <option value="USER" {% if role_filter == 'USER' %}selected{% endif %}>User</option>
+                <option value="PROVIDER" {% if role_filter == 'PROVIDER' %}selected{% endif %}>Provider</option>
+                <option value="ADMIN" {% if role_filter == 'ADMIN' %}selected{% endif %}>Admin</option>
+            </select>
+            <select name="status" class="form-control" style="max-width:160px;">
+                <option value="">Any status</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspended</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold"><a href="{% url 'accounts:admin_user_detail' u.id %}">{{ u.username }}</a></div>
+                            <div class="fs-sm text-muted">{{ u.email|default:"No email" }}</div>
+                        </td>
+                        <td><span class="badge badge-{{ u.role|lower }}">{{ u.role }}</span></td>
+                        <td>{% if u.is_suspended %}<span class="badge badge-rejected">Suspended</span>{% else %}<span
+                                class="badge badge-approved">Active</span>{% endif %}</td>
+                        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="inline-actions">
+                                <a href="{% url 'accounts:admin_user_detail' u.id %}"
+                                    class="btn btn-secondary btn-sm">View</a>
+                                <form method="post" action="{% url 'accounts:admin_suspend_user' u.id %}"
+                                    style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit"
+                                        class="btn {% if u.is_suspended %}btn-success{% else %}btn-warning{% endif %} btn-sm"
+                                        onclick="return confirmAction('Change suspension status for {{ u.username }}?')">
+                                        {% if u.is_suspended %}Unsuspend{% else %}Suspend{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if users.has_other_pages %}
+        <div class="pagination">
+            {% if users.has_previous %}
+            <a
+                href="?page={{ users.previous_page_number }}&search={{ search }}&role={{ role_filter }}&status={{ status_filter }}">Prev</a>
+            {% endif %}
+            <span class="current">Page {{ users.number }} of {{ users.paginator.num_pages }}</span>
+            {% if users.has_next %}
+            <a
+                href="?page={{ users.next_page_number }}&search={{ search }}&role={{ role_filter }}&status={{ status_filter }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

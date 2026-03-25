@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AppointEase - Online Appointment Booking{% endblock %}</title>
+  <meta name="description"
+    content="Book appointments online with verified service providers. Fast, easy, and secure." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ─── Navbar ─────────────────────────────────────────── -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm"
+    style="z-index:1000; background: var(--bg-card); border-bottom: 1px solid var(--dark-border);">
+    <div class="container">
+      <a href="{% url 'core:home' %}" class="navbar-brand fw-bold" style="font-size:1.5rem;">
+        <i class="fas fa-calendar-check" style="color:var(--primary);"></i>
+        <span
+          style="background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">AppointEase</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          {% if user.is_authenticated %}
+          {% if user.role == 'ADMIN' %}
+          <li class="nav-item"><a href="{% url 'accounts:admin_dashboard' %}" class="nav-link"><i
+                class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:admin_users' %}" class="nav-link"><i class="fas fa-users"></i>
+              Users</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:admin_providers' %}" class="nav-link"><i
+                class="fas fa-user-md"></i> Providers</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:admin_categories' %}" class="nav-link"><i
+                class="fas fa-list"></i> Categories</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:admin_all_appointments' %}" class="nav-link"><i
+                class="fas fa-calendar"></i> Appointments</a></li>
+          {% elif user.role == 'PROVIDER' %}
+          <li class="nav-item"><a href="{% url 'accounts:provider_dashboard' %}" class="nav-link"><i
+                class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li class="nav-item"><a href="{% url 'appointments:manage_availability' %}" class="nav-link"><i
+                class="fas fa-clock"></i> Schedule</a></li>
+          <li class="nav-item"><a href="{% url 'services:provider_service_list' %}" class="nav-link"><i
+                class="fas fa-briefcase"></i> Services</a></li>
+          <li class="nav-item"><a href="{% url 'appointments:provider_appointments' %}" class="nav-link"><i
+                class="fas fa-calendar-check"></i> Appointments</a></li>
+          {% else %}
+          <li class="nav-item"><a href="{% url 'accounts:user_dashboard' %}" class="nav-link"><i
+                class="fas fa-home"></i> Dashboard</a></li>
+          <li class="nav-item"><a href="{% url 'services:category_list' %}" class="nav-link"><i
+                class="fas fa-th-large"></i> Services</a></li>
+          <li class="nav-item"><a href="{% url 'appointments:browse_providers' %}" class="nav-link"><i
+                class="fas fa-search"></i> Providers</a></li>
+          <li class="nav-item"><a href="{% url 'appointments:my_appointments' %}" class="nav-link"><i
+                class="fas fa-calendar"></i> My Bookings</a></li>
+          {% endif %}
+          <li class="nav-item">
+            <a href="{% url 'accounts:logout' %}" class="nav-link text-danger">
+              <i class="fas fa-sign-out-alt"></i> Logout ({{ user.username }})
+            </a>
+          </li>
+          {% else %}
+          <li class="nav-item"><a href="{% url 'services:category_list' %}" class="nav-link"><i
+                class="fas fa-th-large"></i> Services</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:login' %}" class="nav-link"><i class="fas fa-sign-in-alt"></i>
+              Login</a></li>
+          <li class="nav-item"><a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm ms-2"><i
+                class="fas fa-user-plus"></i> Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── Messages ───────────────────────────────────────── -->
+  {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      <i
+        class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ─── Main Content ────────────────────────────────────── -->
+  <main class="page-wrapper">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ─── Footer ─────────────────────────────────────────── -->
+  <footer class="py-4 text-center" style="background: var(--bg-card); border-top: 1px solid var(--dark-border);">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <strong
+            style="background: var(--gradient-1); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">AppointEase</strong>
+          — Online Appointment Booking System
+        </div>
+        <div>© 2024 AppointEase. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/validation.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

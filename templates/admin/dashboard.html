@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - AppointEase{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='dashboard' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Admin Dashboard</h1>
+            <p>Monitor users, providers, categories, and bookings from one place.</p>
+        </div>
+
+        <div class="grid grid-4">
+            <div class="stat-card blue">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number">{{ stats.total_users }}</div>
+                <div class="stat-label">Users</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon"><i class="fas fa-user-doctor"></i></div>
+                <div class="stat-number">{{ stats.total_providers }}</div>
+                <div class="stat-label">Providers</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-number">{{ stats.pending_providers }}</div>
+                <div class="stat-label">Pending Provider Reviews</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-number">{{ stats.total_appointments }}</div>
+                <div class="stat-label">Appointments</div>
+            </div>
+        </div>
+
+        <div class="grid grid-4 mt-4">
+            <div class="card">
+                <div class="fs-sm text-muted">Approved providers</div>
+                <div class="stat-number" style="font-size:2rem;">{{ stats.approved_providers }}</div>
+            </div>
+            <div class="card">
+                <div class="fs-sm text-muted">Suspended accounts</div>
+                <div class="stat-number" style="font-size:2rem;">{{ stats.suspended_accounts }}</div>
+            </div>
+            <div class="card">
+                <div class="fs-sm text-muted">Today's appointments</div>
+                <div class="stat-number" style="font-size:2rem;">{{ stats.today_appointments }}</div>
+            </div>
+            <div class="card">
+                <div class="fs-sm text-muted">Appointments this month</div>
+                <div class="stat-number" style="font-size:2rem;">{{ stats.monthly_appointments }}</div>
+            </div>
+        </div>
+
+        <div class="grid grid-3 mt-4">
+            <a href="{% url 'accounts:admin_providers' %}?status=PENDING" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-user-check"></i></div>
+                <div>
+                    <div class="fw-bold">Review providers</div>
+                    <div class="fs-sm text-muted">{{ stats.pending_providers }} profiles need approval.</div>
+                </div>
+            </a>
+            <a href="{% url 'accounts:admin_category_create' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-plus"></i></div>
+                <div>
+                    <div class="fw-bold">Add category</div>
+                    <div class="fs-sm text-muted">Create a new service category for providers.</div>
+                </div>
+            </a>
+            <a href="{% url 'accounts:admin_all_appointments' %}?status=PENDING" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-list-check"></i></div>
+                <div>
+                    <div class="fw-bold">Track pending bookings</div>
+                    <div class="fs-sm text-muted">{{ stats.pending_appointments }} appointments still awaiting action.</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="grid grid-2 mt-4">
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Pending Providers</h2>
+                    <a href="{% url 'accounts:admin_providers' %}?status=PENDING" class="btn btn-secondary btn-sm">View all</a>
+                </div>
+                {% if pending_providers %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Provider</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for profile in pending_providers %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold"><a href="{% url 'accounts:admin_provider_detail' profile.id %}">{{ profile.user.username }}</a></div>
+                                    <div class="fs-sm text-muted">{{ profile.user.email }}</div>
+                                </td>
+                                <td>{{ profile.service_category.name|default:"Unassigned" }}</td>
+                                <td><span class="badge badge-{{ profile.verification_status|lower }}">{{ profile.verification_status }}</span></td>
+                                <td>
+                                    <form method="post" action="{% url 'accounts:admin_verify_provider' profile.id %}" class="inline-actions">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                                        <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <div class="icon"><i class="fas fa-circle-check"></i></div>
+                    <h3>No pending provider reviews</h3>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Recent Signups</h2>
+                    <a href="{% url 'accounts:admin_users' %}" class="btn btn-secondary btn-sm">Manage users</a>
+                </div>
+                {% if latest_users %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for account in latest_users %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold"><a href="{% url 'accounts:admin_user_detail' account.id %}">{{ account.username }}</a></div>
+                                    <div class="fs-sm text-muted">{{ account.email|default:"No email" }}</div>
+                                </td>
+                                <td><span class="badge badge-{{ account.role|lower }}">{{ account.role }}</span></td>
+                                <td>{% if account.is_suspended %}<span class="badge badge-rejected">Suspended</span>{% else %}<span class="badge badge-approved">Active</span>{% endif %}</td>
+                                <td>{{ account.date_joined|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-2 mt-4">
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Recent Appointments</h2>
+                    <a href="{% url 'accounts:admin_all_appointments' %}" class="btn btn-secondary btn-sm">View all</a>
+                </div>
+                {% if recent_appointments %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Provider</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for apt in recent_appointments %}
+                            <tr>
+                                <td><a href="{% url 'accounts:admin_user_detail' apt.user.id %}">{{ apt.user.username }}</a></td>
+                                <td><a href="{% url 'accounts:admin_user_detail' apt.provider.id %}">{{ apt.provider.username }}</a></td>
+                                <td><a href="{% url 'accounts:admin_appointment_detail' apt.id %}">{{ apt.date }} | {{ apt.time_slot }}</a></td>
+                                <td><span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="flex-between mb-2">
+                    <h2 class="section-title" style="margin-bottom:0;">Top Categories</h2>
+                    <a href="{% url 'accounts:admin_categories' %}" class="btn btn-secondary btn-sm">Manage</a>
+                </div>
+                {% if category_usage %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Providers</th>
+                                <th>Appointments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in category_usage %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td>{{ category.provider_count }}</td>
+                                <td>{{ category.appointment_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;">
+                    <div class="icon"><i class="fas fa-layer-group"></i></div>
+                    <h3>No categories available</h3>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

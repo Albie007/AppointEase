@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{% if provider_portal %}Provider Login{% else %}Login{% endif %} - AppointEase{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <h1>
+                {% if provider_portal %}
+                <i class="fas fa-user-doctor"></i> Provider Portal
+                {% else %}
+                <i class="fas fa-calendar-check"></i> AppointEase
+                {% endif %}
+            </h1>
+            <p>
+                {% if provider_portal %}
+                Sign in to manage your services, schedule, and appointments
+                {% else %}
+                Sign in to your account
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="auth-tabs">
+            <a href="{% url 'accounts:login' %}" class="auth-tab {% if not provider_portal %}active{% endif %}">User Login</a>
+            <a href="{% url 'accounts:provider_login' %}"
+                class="auth-tab {% if provider_portal %}active{% endif %}">Provider Login</a>
+            <a href="{% url 'accounts:register_provider' %}" class="auth-tab">Provider Register</a>
+        </div>
+
+        {% if provider_portal %}
+        <div class="alert alert-info">
+            <i class="fas fa-shield-halved"></i>
+            Only approved providers can access the provider dashboard. Pending providers will see the admin verification
+            message after login.
+        </div>
+        {% endif %}
+
+        <form method="post" id="loginForm" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="id_username"><i class="fas fa-user"></i> Username or Email</label>
+                <input type="text" name="username" id="id_username"
+                    class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+                    placeholder="Enter your username or email" value="{{ form.username.value|default:'' }}" required>
+                {% for err in form.username.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" name="password" id="id_password"
+                    class="form-control{% if form.password.errors %} is-invalid{% endif %}"
+                    placeholder="Enter your password" required>
+                {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i>
+                {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">
+                <i class="fas fa-sign-in-alt"></i>
+                {% if provider_portal %}
+                Enter Provider Dashboard
+                {% else %}
+                Sign In
+                {% endif %}
+            </button>
+        </form>
+
+        <div class="text-center mt-3" style="color: var(--text-muted); font-size: 0.875rem;">
+            {% if provider_portal %}
+            Need a provider account?
+            <a href="{% url 'accounts:register_provider' %}">Register as Provider</a>
+            <br><br>
+            Looking for the general login?
+            <a href="{% url 'accounts:login' %}">Open standard login</a>
+            {% else %}
+            Don't have an account?
+            <a href="{% url 'accounts:register' %}">Register as User</a>
+            <br><br>
+            <a href="{% url 'accounts:provider_login' %}"><i class="fas fa-user-doctor"></i> Provider Login</a>
+            <br><br>
+            <a href="/django-admin/"><i class="fas fa-lock"></i> Go to Admin Portal</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

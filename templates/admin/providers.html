@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Manage Providers - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='providers' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Manage Providers</h1>
+            <p>Approve or reject applications, inspect provider profiles, and track category coverage.</p>
+        </div>
+
+        <div class="grid grid-4 mb-3">
+            <div class="card"><div class="fs-sm text-muted">All providers</div><div class="stat-number" style="font-size:2rem;">{{ provider_counts.all }}</div></div>
+            <div class="card"><div class="fs-sm text-muted">Pending</div><div class="stat-number" style="font-size:2rem;">{{ provider_counts.pending }}</div></div>
+            <div class="card"><div class="fs-sm text-muted">Approved</div><div class="stat-number" style="font-size:2rem;">{{ provider_counts.approved }}</div></div>
+            <div class="card"><div class="fs-sm text-muted">Rejected</div><div class="stat-number" style="font-size:2rem;">{{ provider_counts.rejected }}</div></div>
+        </div>
+
+        <form method="get" class="search-bar">
+            <input type="text" name="search" class="form-control" placeholder="Search provider username or email" value="{{ search }}">
+            <select name="status" class="form-control" style="max-width:160px;">
+                <option value="">All statuses</option>
+                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
+                <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Rejected</option>
+            </select>
+            <select name="category" class="form-control" style="max-width:220px;">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Provider</th>
+                        <th>Category</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in providers %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold"><a href="{% url 'accounts:admin_provider_detail' profile.id %}">{{ profile.user.username }}</a></div>
+                            <div class="fs-sm text-muted">{{ profile.user.email }}</div>
+                        </td>
+                        <td>{{ profile.service_category.name|default:"Unassigned" }}</td>
+                        <td>{{ profile.experience }} years</td>
+                        <td><span class="badge badge-{{ profile.verification_status|lower }}">{{ profile.verification_status }}</span></td>
+                        <td>{{ profile.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="inline-actions">
+                                <a href="{% url 'accounts:admin_provider_detail' profile.id %}" class="btn btn-secondary btn-sm">View</a>
+                                <form method="post" action="{% url 'accounts:admin_verify_provider' profile.id %}" class="inline-actions">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    {% if profile.verification_status != 'APPROVED' %}
+                                    <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                                    {% endif %}
+                                    {% if profile.verification_status != 'REJECTED' %}
+                                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No providers found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if providers.has_other_pages %}
+        <div class="pagination">
+            {% if providers.has_previous %}
+            <a href="?page={{ providers.previous_page_number }}&search={{ search }}&status={{ status_filter }}&category={{ category_filter|default:'' }}">Prev</a>
+            {% endif %}
+            <span class="current">Page {{ providers.number }} of {{ providers.paginator.num_pages }}</span>
+            {% if providers.has_next %}
+            <a href="?page={{ providers.next_page_number }}&search={{ search }}&status={{ status_filter }}&category={{ category_filter|default:'' }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

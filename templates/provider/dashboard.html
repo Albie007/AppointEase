@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Provider Dashboard - AppointEase{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}" class="active"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}"><span class="icon">🗓️</span> Schedule</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}"><span class="icon">🧰</span> Services</a></li>
+                <li><a href="{% url 'appointments:provider_appointments' %}"><span class="icon">📅</span> Appointments</a></li>
+                <li><a href="{% url 'accounts:provider_edit_profile' %}"><span class="icon">👤</span> My Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Hello, {{ user.get_full_name|default:user.username }}</h1>
+            <p>Manage services, schedules, appointment requests, and your professional profile.</p>
+        </div>
+        <div class="grid grid-5 provider-stat-grid">
+            <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-number">{{ stats.total }}</div><div class="stat-label">Total Appointments</div></div>
+            <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-number">{{ stats.pending }}</div><div class="stat-label">Pending Requests</div></div>
+            <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-number">{{ stats.approved }}</div><div class="stat-label">Approved</div></div>
+            <div class="stat-card purple"><div class="stat-icon">🏆</div><div class="stat-number">{{ stats.completed }}</div><div class="stat-label">Completed</div></div>
+            <div class="stat-card orange"><div class="stat-icon">🚫</div><div class="stat-number">{{ stats.cancelled }}</div><div class="stat-label">Cancelled</div></div>
+        </div>
+
+        <div class="grid grid-3 mt-4">
+            <a href="{% url 'appointments:manage_availability' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-calendar-days"></i></div>
+                <div>
+                    <div class="fw-bold">Set Working Schedule</div>
+                    <div class="fs-sm text-muted">{% if has_schedule %}Update days, hours, slot duration, and daily limit.{% else %}Create your first working schedule.{% endif %}</div>
+                </div>
+            </a>
+            <a href="{% url 'appointments:manage_availability' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="fw-bold">Manage Availability</div>
+                    <div class="fs-sm text-muted">{{ availability_count }} free generated slot(s) available.</div>
+                </div>
+            </a>
+            <a href="{% url 'services:provider_service_list' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-briefcase"></i></div>
+                <div>
+                    <div class="fw-bold">Manage Services</div>
+                    <div class="fs-sm text-muted">{{ service_count }} service(s) published.</div>
+                </div>
+            </a>
+            <a href="{% url 'appointments:provider_appointments' %}?status=PENDING" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-bell"></i></div>
+                <div>
+                    <div class="fw-bold">View Appointment Requests</div>
+                    <div class="fs-sm text-muted">New Appointment Request: {{ pending_request_count }}</div>
+                </div>
+            </a>
+            <a href="{% url 'appointments:provider_appointments' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-history"></i></div>
+                <div>
+                    <div class="fw-bold">Appointment History</div>
+                    <div class="fs-sm text-muted">Review upcoming, completed, and cancelled bookings.</div>
+                </div>
+            </a>
+            <a href="{% url 'accounts:provider_edit_profile' %}" class="card admin-quick-link">
+                <div class="admin-quick-icon"><i class="fas fa-user-pen"></i></div>
+                <div>
+                    <div class="fw-bold">Edit Profile</div>
+                    <div class="fs-sm text-muted">Update professional details, photo, and verification document.</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="grid grid-3 mt-4">
+            <div class="card">
+                <div class="card-header">Today's Appointments</div>
+                {% if today_appointments %}
+                <div class="preview-stack">
+                    {% for apt in today_appointments %}
+                    <div class="preview-day">
+                        <div class="fw-bold">{{ apt.user.get_full_name|default:apt.user.username }}</div>
+                        <div class="fs-sm text-muted">{{ apt.service.service_name|default:apt.service_category.name|default:"General" }}</div>
+                        <div class="slot-chip-row">
+                            <span class="slot-chip">{{ apt.time_slot }}</span>
+                            <span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;"><h3>No appointments today</h3></div>
+                {% endif %}
+            </div>
+            <div class="card">
+                <div class="card-header">Upcoming Appointments</div>
+                {% if upcoming_appointments %}
+                <div class="preview-stack">
+                    {% for apt in upcoming_appointments %}
+                    <div class="preview-day">
+                        <div class="fw-bold">{{ apt.date|date:"D, M d" }}</div>
+                        <div class="fs-sm text-muted">{{ apt.user.get_full_name|default:apt.user.username }} · {{ apt.service.service_name|default:apt.service_category.name|default:"General" }}</div>
+                        <div class="slot-chip-row"><span class="slot-chip">{{ apt.time_slot }}</span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;"><h3>No upcoming appointments</h3></div>
+                {% endif %}
+            </div>
+            <div class="card">
+                <div class="card-header">Completed Appointments</div>
+                {% if completed_appointments %}
+                <div class="preview-stack">
+                    {% for apt in completed_appointments %}
+                    <div class="preview-day">
+                        <div class="fw-bold">{{ apt.user.get_full_name|default:apt.user.username }}</div>
+                        <div class="fs-sm text-muted">{{ apt.date|date:"D, M d" }} · {{ apt.service.service_name|default:apt.service_category.name|default:"General" }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding:2rem 1rem;"><h3>No completed appointments yet</h3></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

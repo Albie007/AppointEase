@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Complete Provider Profile - AppointEase{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 1.5rem;max-width:640px;">
+    <div class="page-header">
+        <h1>🏥 Complete Your Profile</h1>
+        <p>Fill in your professional details to submit for review</p>
+    </div>
+    <div class="card">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% for err in field.errors %}
+                <div class="invalid-feedback" style="display:block;">{{ err }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">
+                <i class="fas fa-paper-plane"></i> Submit for Review
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Browse Providers - AppointEase{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">My Account</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:user_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'services:category_list' %}"><span class="icon">📁</span> Browse Services</a></li>
+                <li><a href="{% url 'appointments:browse_providers' %}" class="active"><span class="icon">🔍</span> Find
+                        Providers</a></li>
+                <li><a href="{% url 'appointments:my_appointments' %}"><span class="icon">📅</span> My Bookings</a></li>
+                <li><a href="{% url 'accounts:edit_profile' %}"><span class="icon">👤</span> Edit Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>🔍 Find Providers</h1>
+        </div>
+        <form method="get" class="search-bar">
+            <input type="text" name="search" class="form-control" placeholder="Search providers..."
+                value="{{ search }}">
+            <select name="category" class="form-control" style="max-width:200px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+        </form>
+        {% if providers %}
+        <div class="grid grid-3">
+            {% for profile in providers %}
+            <div class="provider-card">
+                <div class="provider-card-header">
+                    {% if profile.profile_image %}
+                    <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}"
+                        class="provider-avatar" />
+                    {% else %}
+                    <div class="provider-avatar-placeholder"><i class="fas fa-user"></i></div>
+                    {% endif %}
+                    <div class="provider-name">{{ profile.user.get_full_name|default:profile.user.username }}</div>
+                    <div class="provider-category">{{ profile.service_category.name|default:"General" }}</div>
+                </div>
+                <div class="provider-card-body">
+                    <div class="provider-info-row">
+                        <span class="provider-info-label">⭐ Experience</span>
+                        <span class="provider-info-value">{{ profile.experience }} years</span>
+                    </div>
+                    <div class="provider-info-row">
+                        <span class="provider-info-label">🎓 Qualification</span>
+                        <span class="provider-info-value">{{ profile.qualification|truncatewords:4 }}</span>
+                    </div>
+                    {% if profile.about %}
+                    <div class="provider-info-row">
+                        <span class="provider-info-label">ℹ️ About</span>
+                        <span class="provider-info-value">{{ profile.about|truncatewords:8 }}</span>
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'appointments:provider_detail' profile.user.id %}"
+                        class="btn btn-primary btn-block mt-2">
+                        <i class="fas fa-calendar-plus"></i> View Slots &amp; Book
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if providers.has_other_pages %}
+        <div class="pagination">
+            {% if providers.has_previous %}<a
+                href="?page={{ providers.previous_page_number }}&category={{ selected_category }}&search={{ search }}">«
+                Prev</a>{% endif %}
+            <span class="current">{{ providers.number }} / {{ providers.paginator.num_pages }}</span>
+            {% if providers.has_next %}<a
+                href="?page={{ providers.next_page_number }}&category={{ selected_category }}&search={{ search }}">Next
+                »</a>{% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🔍</div>
+            <h3>No providers found</h3>
+            <p>Try changing your search filters</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

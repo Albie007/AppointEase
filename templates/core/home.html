@@ -1,0 +1,808 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home - AppointEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── Hero Split Layout ──────────────────────────────── */
+    .hero-split {
+        background: var(--gradient-hero);
+        padding: 5rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-split::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.08);
+        z-index: 0;
+    }
+
+    .hero-split::after {
+        content: '';
+        position: absolute;
+        bottom: -80px;
+        left: -80px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(245, 158, 11, 0.08);
+        z-index: 0;
+    }
+
+    .hero-inner {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--primary);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+        font-size: 3.2rem;
+        font-weight: 900;
+        line-height: 1.1;
+        color: var(--text-primary);
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-title .highlight-green {
+        background: var(--gradient-1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-title .highlight-orange {
+        background: var(--gradient-2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-desc {
+        font-size: 1.15rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        max-width: 500px;
+    }
+
+    .hero-image-wrapper {
+        position: relative;
+    }
+
+    .hero-image {
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 520px;
+        object-fit: cover;
+    }
+
+    .hero-float-card {
+        position: absolute;
+        background: var(--bg-card);
+        border: 1px solid var(--dark-border);
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        animation: floatCard 3s ease-in-out infinite;
+        color: var(--text-primary);
+    }
+
+    @keyframes floatCard {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .hero-float-card.card-1 {
+        top: 10%;
+        right: -20px;
+        animation-delay: 0s;
+    }
+
+    .hero-float-card.card-2 {
+        bottom: 15%;
+        left: -20px;
+        animation-delay: 1s;
+    }
+
+    .hero-float-card .float-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .float-icon.green {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--primary);
+    }
+
+    .float-icon.orange {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--accent);
+    }
+
+    /* ─── Particles ──────────────────────────────────────── */
+    .hero-particles {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .hero-particle {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0;
+        animation: particleFloat linear infinite;
+    }
+
+    @keyframes particleFloat {
+        0% {
+            transform: translateY(0) scale(0);
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 0.6;
+        }
+
+        90% {
+            opacity: 0.6;
+        }
+
+        100% {
+            transform: translateY(-110vh) scale(1);
+            opacity: 0;
+        }
+    }
+
+    /* ─── Float / Jiggle ─────────────────────────────────── */
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .float-anim {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .float-anim-delay1 {
+        animation: float 3.4s ease-in-out 0.3s infinite;
+    }
+
+    .float-anim-delay2 {
+        animation: float 3.8s ease-in-out 0.6s infinite;
+    }
+
+    @keyframes jiggle {
+        0% {
+            transform: rotate(0);
+        }
+
+        25% {
+            transform: rotate(3deg);
+        }
+
+        50% {
+            transform: rotate(-3deg);
+        }
+
+        75% {
+            transform: rotate(2deg);
+        }
+
+        100% {
+            transform: rotate(0);
+        }
+    }
+
+    .jiggle-hover:hover {
+        animation: jiggle 0.4s ease-in-out;
+    }
+
+    @keyframes gentleJiggle {
+
+        0%,
+        100% {
+            transform: rotate(0) scale(1);
+        }
+
+        20% {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        40% {
+            transform: rotate(-4deg) scale(1.02);
+        }
+
+        60% {
+            transform: rotate(3deg) scale(1.05);
+        }
+
+        80% {
+            transform: rotate(-2deg) scale(1.02);
+        }
+    }
+
+    .stat-icon-animated {
+        display: inline-block;
+        animation: gentleJiggle 2.5s ease-in-out infinite;
+    }
+
+    .stat-icon-animated.d1 {
+        animation-delay: 0s;
+    }
+
+    .stat-icon-animated.d2 {
+        animation-delay: 0.4s;
+    }
+
+    .stat-icon-animated.d3 {
+        animation-delay: 0.8s;
+    }
+
+    /* ─── Scroll Reveal ──────────────────────────────────── */
+    .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.8s cubic-bezier(.22, 1, .36, 1), transform 0.8s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+        transition-delay: 0.15s;
+    }
+
+    .reveal-delay-2 {
+        transition-delay: 0.3s;
+    }
+
+    .reveal-delay-3 {
+        transition-delay: 0.45s;
+    }
+
+    /* ─── Hero entrance ──────────────────────────────────── */
+    @keyframes heroSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-inner .hero-badge {
+        animation: heroSlideUp 0.7s cubic-bezier(.22, 1, .36, 1) 0.1s both;
+    }
+
+    .hero-inner .hero-title {
+        animation: heroSlideUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.25s both;
+    }
+
+    .hero-inner .hero-desc {
+        animation: heroSlideUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.4s both;
+    }
+
+    .hero-inner .hero-actions {
+        animation: heroSlideUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.55s both;
+    }
+
+    .hero-image-wrapper {
+        animation: heroSlideUp 0.9s cubic-bezier(.22, 1, .36, 1) 0.35s both;
+    }
+
+    /* ─── Category icon bounce ───────────────────────────── */
+    @keyframes iconBounce {
+        0% {
+            transform: scale(1);
+        }
+
+        30% {
+            transform: scale(1.15) rotate(-6deg);
+        }
+
+        50% {
+            transform: scale(0.95) rotate(3deg);
+        }
+
+        70% {
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        100% {
+            transform: scale(1) rotate(0);
+        }
+    }
+
+    .category-card:hover .category-icon {
+        animation: iconBounce 0.6s ease-in-out;
+    }
+
+    /* ─── Provider card animated ─────────────────────────── */
+    .provider-card-animated {
+        transition: transform 0.4s cubic-bezier(.22, 1, .36, 1), box-shadow 0.4s ease;
+    }
+
+    .provider-card-animated:hover {
+        transform: translateY(-8px) rotate(-0.5deg) !important;
+        box-shadow: 0 20px 50px rgba(16, 185, 129, 0.18);
+    }
+
+    /* ─── How it works ───────────────────────────────────── */
+    .step-card {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        background: var(--bg-card);
+        border: 1px solid var(--dark-border);
+        border-radius: var(--radius);
+        position: relative;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .step-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .step-number {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.2rem;
+        margin: 0 auto 1rem;
+        color: white;
+    }
+
+    .step-number.green {
+        background: var(--gradient-1);
+    }
+
+    .step-number.orange {
+        background: var(--gradient-2);
+    }
+
+    .step-card h4 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .step-card p {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    /* ─── Feature section ────────────────────────────────── */
+    .feature-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-bottom: 1rem;
+    }
+
+    .feature-icon.green {
+        background: var(--gradient-1);
+    }
+
+    .feature-icon.orange {
+        background: var(--gradient-2);
+    }
+
+    .feature-icon.teal {
+        background: linear-gradient(135deg, #06b6d4, #0891b2);
+    }
+
+    /* ─── CTA section ────────────────────────────────────── */
+    .cta-section {
+        background: var(--gradient-1);
+        padding: 4rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .cta-section h2 {
+        color: white;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-section p {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ─── Responsive ─────────────────────────────────────── */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.2rem;
+        }
+
+        .hero-float-card {
+            display: none;
+        }
+
+        .hero-image {
+            max-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════════ HERO SECTION ═══════════════ -->
+<section class="hero-split">
+    <div class="hero-particles" id="heroParticles"></div>
+    <div class="container hero-inner">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge"><i class="fas fa-sparkles"></i> #1 Appointment Platform</div>
+                <h1 class="hero-title">
+                    Book Your<br>
+                    <span class="highlight-green">Appointments</span><br>
+                    <span class="highlight-orange">Effortlessly</span>
+                </h1>
+                <p class="hero-desc">Connect with verified service providers in your area. Schedule appointments in
+                    minutes — secure, fast, and simple.</p>
+                <div class="hero-actions">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-hero btn-lg">
+                        <i class="fas fa-user-plus"></i> Get Started Free
+                    </a>
+                    <a href="{% url 'services:category_list' %}" class="btn btn-hero-outline btn-lg">
+                        <i class="fas fa-th-large"></i> Browse Services
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-image-wrapper">
+                    <img src="{% static 'images/hero_banner.png' %}" alt="Book appointments online"
+                        class="hero-image" />
+                    <div class="hero-float-card card-1">
+                        <div class="float-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);">Verified</div>
+                            <div>{{ total_providers }}+ Providers</div>
+                        </div>
+                    </div>
+                    <div class="hero-float-card card-2">
+                        <div class="float-icon orange"><i class="fas fa-calendar-check"></i></div>
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);">Instant</div>
+                            <div>Online Booking</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ STATS ROW ═══════════════ -->
+<section
+    style="background: var(--bg-card); border-top:1px solid var(--dark-border); border-bottom:1px solid var(--dark-border); padding: 3rem 0;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card green jiggle-hover reveal" style="text-align:center;">
+                    <div class="stat-icon stat-icon-animated d1">🎯</div>
+                    <div class="stat-number">{{ total_categories }}</div>
+                    <div class="stat-label">Service Categories</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card orange jiggle-hover reveal reveal-delay-1" style="text-align:center;">
+                    <div class="stat-icon stat-icon-animated d2">✅</div>
+                    <div class="stat-number">{{ total_providers }}</div>
+                    <div class="stat-label">Verified Providers</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card green jiggle-hover reveal reveal-delay-2" style="text-align:center;">
+                    <div class="stat-icon stat-icon-animated d3">⚡</div>
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Secure Bookings</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section style="padding: 4rem 0;">
+    <div class="container">
+        <div class="text-center mb-4 reveal">
+            <h2 class="section-title">How It Works</h2>
+            <p style="color:var(--text-secondary);max-width:500px;margin:0 auto;">Book an appointment in just 3 easy
+                steps</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card reveal reveal-delay-1">
+                    <div class="step-number green">1</div>
+                    <h4>Choose a Service</h4>
+                    <p>Browse through our wide range of service categories and find what you need.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card reveal reveal-delay-2">
+                    <div class="step-number orange">2</div>
+                    <h4>Pick a Provider</h4>
+                    <p>Select from verified, experienced professionals with real qualifications.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card reveal reveal-delay-3">
+                    <div class="step-number green">3</div>
+                    <h4>Book & Confirm</h4>
+                    <p>Choose your preferred time slot and confirm your appointment instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ CATEGORIES ═══════════════ -->
+{% if categories %}
+<section
+    style="background: var(--bg-card); border-top:1px solid var(--dark-border); border-bottom:1px solid var(--dark-border); padding: 4rem 0;">
+    <div class="container">
+        <h2 class="section-title text-center reveal">Our Services</h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-4">
+                <a href="{% url 'services:category_detail' category.id %}"
+                    class="category-card jiggle-hover reveal reveal-delay-{{ forloop.counter0 }}">
+                    <div
+                        class="category-icon float-anim{% if forloop.counter0 == 1 %}-delay1{% elif forloop.counter0 == 2 %}-delay2{% endif %}">
+                        <i class="{{ category.icon }}"></i></div>
+                    <div class="category-name">{{ category.name }}</div>
+                    <div class="category-desc">{{ category.description|truncatewords:12 }}</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4 reveal">
+            <a href="{% url 'services:category_list' %}" class="btn btn-secondary btn-lg">
+                View All Services <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<section style="padding: 4rem 0;">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5 reveal">
+                <img src="{% static 'images/booking_illustration.png' %}" alt="Easy booking"
+                    style="width:100%;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);" />
+            </div>
+            <div class="col-lg-7">
+                <h2 class="section-title reveal">Why Choose AppointEase?</h2>
+                <div class="row g-3">
+                    <div class="col-sm-6 reveal reveal-delay-1">
+                        <div class="feature-icon green"><i class="fas fa-shield-halved"></i></div>
+                        <h5 style="font-weight:700;color:var(--text-primary);">Verified Providers</h5>
+                        <p style="font-size:0.9rem;color:var(--text-secondary);">All service providers are verified by
+                            our admin team before appearing on the platform.</p>
+                    </div>
+                    <div class="col-sm-6 reveal reveal-delay-2">
+                        <div class="feature-icon orange"><i class="fas fa-bolt"></i></div>
+                        <h5 style="font-weight:700;color:var(--text-primary);">Instant Booking</h5>
+                        <p style="font-size:0.9rem;color:var(--text-secondary);">Book appointments in seconds with
+                            real-time availability and instant confirmation.</p>
+                    </div>
+                    <div class="col-sm-6 reveal reveal-delay-2">
+                        <div class="feature-icon teal"><i class="fas fa-calendar-alt"></i></div>
+                        <h5 style="font-weight:700;color:var(--text-primary);">Flexible Scheduling</h5>
+                        <p style="font-size:0.9rem;color:var(--text-secondary);">Providers set their own schedules.
+                            Choose a time that works best for you.</p>
+                    </div>
+                    <div class="col-sm-6 reveal reveal-delay-3">
+                        <div class="feature-icon green"><i class="fas fa-headset"></i></div>
+                        <h5 style="font-weight:700;color:var(--text-primary);">Easy Management</h5>
+                        <p style="font-size:0.9rem;color:var(--text-secondary);">Track all your appointments from a
+                            single dashboard. Cancel or reschedule anytime.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ FEATURED PROVIDERS ═══════════════ -->
+{% if providers %}
+<section
+    style="background: var(--bg-card); border-top:1px solid var(--dark-border); border-bottom:1px solid var(--dark-border); padding: 4rem 0;">
+    <div class="container">
+        <h2 class="section-title text-center reveal">Featured Providers</h2>
+        <div class="row g-4">
+            {% for profile in providers %}
+            <div class="col-md-4">
+                <div class="provider-card provider-card-animated reveal reveal-delay-{{ forloop.counter0 }}">
+                    <div class="provider-card-header">
+                        {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}"
+                            class="provider-avatar" />
+                        {% else %}
+                        <div class="provider-avatar-placeholder float-anim"><i class="fas fa-user"></i></div>
+                        {% endif %}
+                        <div class="provider-name">{{ profile.user.get_full_name|default:profile.user.username }}</div>
+                        <div class="provider-category">{{ profile.service_category.name|default:"General" }}</div>
+                    </div>
+                    <div class="provider-card-body">
+                        <div class="provider-info-row">
+                            <span class="provider-info-label"><i class="fas fa-star" style="color:var(--accent);"></i>
+                                Experience</span>
+                            <span class="provider-info-value">{{ profile.experience }} years</span>
+                        </div>
+                        <div class="provider-info-row">
+                            <span class="provider-info-label"><i class="fas fa-graduation-cap"></i> Qualification</span>
+                            <span class="provider-info-value">{{ profile.qualification|truncatewords:5 }}</span>
+                        </div>
+                        {% if request.user.is_authenticated and request.user.role == 'USER' %}
+                        <a href="{% url 'appointments:provider_detail' profile.user.id %}"
+                            class="btn btn-primary btn-block mt-2">
+                            <i class="fas fa-calendar-plus"></i> Book Now
+                        </a>
+                        {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-block mt-2">
+                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════ CTA SECTION ═══════════════ -->
+<section class="cta-section reveal">
+    <div class="container" style="position:relative;z-index:1;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6 text-lg-start text-center">
+                <h2>Are you a Service Provider?</h2>
+                <p>Join our platform and grow your business by reaching more clients. Get started in minutes.</p>
+                <div class="d-flex gap-2 flex-wrap justify-content-lg-start justify-content-center">
+                    <a href="{% url 'accounts:register_provider' %}" class="btn btn-lg"
+                        style="background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.4);font-weight:700;backdrop-filter:blur(10px);">
+                        <i class="fas fa-handshake"></i> Register as Provider
+                    </a>
+                    <a href="{% url 'accounts:provider_login' %}" class="btn btn-lg"
+                        style="background:transparent;color:white;border:2px solid rgba(255,255,255,0.3);">
+                        <i class="fas fa-right-to-bracket"></i> Provider Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <img src="{% static 'images/medical_illustration.png' %}" alt="Join as provider"
+                    style="width:100%;max-width:380px;border-radius:var(--radius-lg);box-shadow:0 20px 50px rgba(0,0,0,0.3);" />
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ─── Floating Particles ──────────────────────────────────
+    (function () {
+        var container = document.getElementById('heroParticles');
+        if (!container) return;
+        var colors = [
+            'rgba(16,185,129,0.4)',
+            'rgba(245,158,11,0.35)',
+            'rgba(249,115,22,0.35)',
+            'rgba(52,211,153,0.4)',
+            'rgba(251,191,36,0.3)'
+        ];
+        function spawnParticle() {
+            var p = document.createElement('div');
+            p.className = 'hero-particle';
+            var size = Math.random() * 6 + 3;
+            var x = Math.random() * 100;
+            var dur = Math.random() * 6 + 6;
+            p.style.cssText =
+                'width:' + size + 'px;height:' + size + 'px;' +
+                'left:' + x + '%;bottom:-10px;' +
+                'background:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
+                'animation-duration:' + dur + 's;';
+            container.appendChild(p);
+            setTimeout(function () { p.remove(); }, dur * 1000);
+        }
+        for (var i = 0; i < 12; i++) setTimeout(spawnParticle, Math.random() * 3000);
+        setInterval(spawnParticle, 500);
+    })();
+
+    // ─── Scroll Reveal ───────────────────────────────────────
+    (function () {
+        var els = document.querySelectorAll('.reveal');
+        if (!els.length) return;
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { obs.observe(el); });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Register as Provider - AppointEase{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="padding: 2rem;">
+    <div class="auth-card" style="max-width: 860px; width: 100%;">
+        <div class="auth-logo">
+            <h1><i class="fas fa-user-doctor"></i> Provider Registration</h1>
+            <p>Create your professional account and submit it for admin verification.</p>
+        </div>
+
+        <div class="auth-tabs">
+            <a href="{% url 'accounts:provider_login' %}" class="auth-tab">Provider Login</a>
+            <a href="{% url 'accounts:register' %}" class="auth-tab">User</a>
+            <a href="{% url 'accounts:register_provider' %}" class="auth-tab active">Provider</a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" id="providerForm" novalidate>
+            {% csrf_token %}
+            <div class="card mb-3">
+                <div class="card-header">1. Account Details</div>
+                <div class="grid grid-2" style="gap:1rem;">
+                    {% for field in form %}
+                    {% if field.name == 'username' or field.name == 'email' or field.name == 'password1' or field.name == 'password2' %}
+                    <div class="form-group">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for err in field.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">2. Professional Details</div>
+                <div class="grid grid-2" style="gap:1rem;">
+                    {% for field in form %}
+                    {% if field.name == 'phone' or field.name == 'experience' or field.name == 'service_category' or field.name == 'qualification' %}
+                    <div class="form-group">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for err in field.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.address.label }}</label>
+                    {{ form.address }}
+                    {% for err in form.address.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.about.label }}</label>
+                    {{ form.about }}
+                    {% for err in form.about.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">3. Verification Assets</div>
+                <div class="grid grid-2" style="gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label">{{ form.profile_image.label }}</label>
+                        {{ form.profile_image }}
+                        <div class="fs-sm text-muted mt-1">Upload a professional profile photo.</div>
+                        {% for err in form.profile_image.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.verification_document.label }}</label>
+                        {{ form.verification_document }}
+                        <div class="fs-sm text-muted mt-1">Optional certificate or license in PDF/JPG/PNG/WEBP.</div>
+                        {% for err in form.verification_document.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger mt-3">{% for err in form.non_field_errors %}{{ err }}{% endfor %}</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">
+                <i class="fas fa-paper-plane"></i> Submit Provider Application
+            </button>
+
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i>
+                After registration your provider account stays in <strong>Pending Verification</strong> until approved by admin.
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

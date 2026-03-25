@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}403 - Access Denied{% endblock %}
+{% block content %}
+<div
+    style="min-height:calc(100vh - 200px);display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;">
+    <div>
+        <div style="font-size:6rem;margin-bottom:1rem;">🚫</div>
+        <h1
+            style="font-size:5rem;font-weight:900;background:linear-gradient(135deg,#ef4444,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+            403</h1>
+        <h2 style="margin-bottom:1rem;font-size:1.5rem;">Access Denied</h2>
+        <p style="color:var(--text-secondary);margin-bottom:2rem;">You don't have permission to access this page.</p>
+        <a href="{% url 'core:home' %}" class="btn btn-primary btn-lg"><i class="fas fa-home"></i> Go Home</a>
+    </div>
+</div>
+{% endblock %}

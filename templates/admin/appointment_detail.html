@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Detail - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='appointments' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Appointment Detail</h1>
+            <p>Review participants, booking metadata, and update the status if manual intervention is needed.</p>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="card">
+                <div class="card-header">Booking</div>
+                <div class="admin-summary-row"><span>Status</span><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span></div>
+                <div class="admin-summary-row"><span>Date</span><strong>{{ appointment.date }}</strong></div>
+                <div class="admin-summary-row"><span>Time slot</span><strong>{{ appointment.time_slot }}</strong></div>
+                <div class="admin-summary-row"><span>Created</span><strong>{{ appointment.created_at|date:"M d, Y H:i" }}</strong></div>
+                <div class="admin-summary-row"><span>Updated</span><strong>{{ appointment.updated_at|date:"M d, Y H:i" }}</strong></div>
+                <div class="admin-summary-row"><span>Category</span><strong>{{ appointment.service_category.name|default:"Unassigned" }}</strong></div>
+                <div class="mt-3">
+                    <div class="form-label">Notes</div>
+                    <div class="card" style="padding:1rem;">{{ appointment.notes|default:"No notes provided." }}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Customer</div>
+                <div class="admin-summary-row"><span>Username</span><strong><a href="{% url 'accounts:admin_user_detail' appointment.user.id %}">{{ appointment.user.username }}</a></strong></div>
+                <div class="admin-summary-row"><span>Email</span><strong>{{ appointment.user.email|default:"Not provided" }}</strong></div>
+                <div class="admin-summary-row"><span>Phone</span><strong>{{ appointment.user.phone|default:"Not provided" }}</strong></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Provider</div>
+                <div class="admin-summary-row"><span>Username</span><strong><a href="{% url 'accounts:admin_user_detail' appointment.provider.id %}">{{ appointment.provider.username }}</a></strong></div>
+                <div class="admin-summary-row"><span>Email</span><strong>{{ appointment.provider.email|default:"Not provided" }}</strong></div>
+                <div class="admin-summary-row"><span>Phone</span><strong>{{ appointment.provider.phone|default:"Not provided" }}</strong></div>
+                {% if appointment.slot %}
+                <div class="admin-summary-row"><span>Slot linked</span>{% if appointment.slot.is_booked %}<span class="badge badge-approved">Booked</span>{% else %}<span class="badge badge-pending">Open</span>{% endif %}</div>
+                {% elif appointment.availability %}
+                <div class="admin-summary-row"><span>Legacy slot</span>{% if appointment.availability.is_booked %}<span class="badge badge-approved">Booked</span>{% else %}<span class="badge badge-pending">Open</span>{% endif %}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4" style="max-width:520px;">
+            <div class="card-header">Update Status</div>
+            <form method="post" action="{% url 'accounts:admin_update_appointment' appointment.id %}" class="inline-actions">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <select name="status" class="form-control">
+                    {% for value, label in appointment.STATUS_CHOICES %}
+                    <option value="{{ value }}" {% if appointment.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

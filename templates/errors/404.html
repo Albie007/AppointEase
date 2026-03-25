@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}404 - Page Not Found{% endblock %}
+{% block content %}
+<div
+    style="min-height:calc(100vh - 200px);display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;">
+    <div>
+        <div style="font-size:6rem;margin-bottom:1rem;">🔍</div>
+        <h1
+            style="font-size:5rem;font-weight:900;background:linear-gradient(135deg,#4f46e5,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+            404</h1>
+        <h2 style="margin-bottom:1rem;font-size:1.5rem;">Page Not Found</h2>
+        <p style="color:var(--text-secondary);margin-bottom:2rem;">The page you're looking for doesn't exist or has been
+            moved.</p>
+        <a href="{% url 'core:home' %}" class="btn btn-primary btn-lg"><i class="fas fa-home"></i> Go Home</a>
+    </div>
+</div>
+{% endblock %}

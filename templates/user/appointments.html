@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments - AppointEase{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">My Account</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:user_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'services:category_list' %}"><span class="icon">📁</span> Browse Services</a></li>
+                <li><a href="{% url 'appointments:browse_providers' %}"><span class="icon">🔍</span> Find Providers</a>
+                </li>
+                <li><a href="{% url 'appointments:my_appointments' %}" class="active"><span class="icon">📅</span> My
+                        Bookings</a></li>
+                <li><a href="{% url 'accounts:edit_profile' %}"><span class="icon">👤</span> Edit Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📅 My Appointments</h1>
+        </div>
+        <div class="pill-tabs">
+            <a href="{% url 'appointments:my_appointments' %}"
+                class="pill-tab {% if not status_filter %}active{% endif %}">All</a>
+            <a href="?status=PENDING" class="pill-tab {% if status_filter == 'PENDING' %}active{% endif %}">Pending</a>
+            <a href="?status=APPROVED"
+                class="pill-tab {% if status_filter == 'APPROVED' %}active{% endif %}">Approved</a>
+            <a href="?status=COMPLETED"
+                class="pill-tab {% if status_filter == 'COMPLETED' %}active{% endif %}">Completed</a>
+            <a href="?status=CANCELLED"
+                class="pill-tab {% if status_filter == 'CANCELLED' %}active{% endif %}">Cancelled</a>
+        </div>
+        {% if appointments %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Provider</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td class="fw-bold">{{ apt.provider.get_full_name|default:apt.provider.username }}</td>
+                        <td>{{ apt.service.service_name|default:apt.service_category.name|default:"N/A" }}</td>
+                        <td>{{ apt.date }}</td>
+                        <td>{{ apt.time_slot }}</td>
+                        <td><span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span></td>
+                        <td>
+                            {% if apt.status == 'PENDING' or apt.status == 'APPROVED' %}
+                            <a href="{% url 'appointments:cancel_appointment' apt.id %}" class="btn btn-danger btn-sm">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            {% else %}<span class="text-muted fs-sm">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if appointments.has_other_pages %}
+        <div class="pagination">
+            {% if appointments.has_previous %}<a
+                href="?page={{ appointments.previous_page_number }}&status={{ status_filter }}">« Prev</a>{% endif %}
+            <span class="current">{{ appointments.number }} / {{ appointments.paginator.num_pages }}</span>
+            {% if appointments.has_next %}<a
+                href="?page={{ appointments.next_page_number }}&status={{ status_filter }}">Next »</a>{% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📅</div>
+            <h3>No appointments found</h3>
+            <a href="{% url 'appointments:browse_providers' %}" class="btn btn-primary mt-2">Book Now</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

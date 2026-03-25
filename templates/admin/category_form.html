@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'Create' %}Add{% else %}Edit{% endif %} Category - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='categories' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>{{ action }} Category</h1>
+            <p>Keep service metadata consistent for browsing, provider setup, and bookings.</p>
+        </div>
+        <div class="card" style="max-width:680px;">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="fs-sm text-muted mt-1">{{ field.help_text }}</div>{% endif %}
+                    {% for err in field.errors %}
+                    <div class="invalid-feedback" style="display:block;">{{ err }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <div class="inline-actions mt-3">
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                    <a href="{% url 'accounts:admin_categories' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

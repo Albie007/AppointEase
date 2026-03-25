@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Edit Provider Profile - AppointEase{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}"><span class="icon">🗓️</span> Schedule</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}"><span class="icon">🧰</span> Services</a></li>
+                <li><a href="{% url 'accounts:provider_edit_profile' %}" class="active"><span class="icon">👤</span> My Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Edit Profile</h1>
+        </div>
+        <div class="card" style="max-width:720px;">
+            <div class="grid grid-2 mb-3" style="gap:1rem;">
+                <div>
+                    <div class="form-label">Username</div>
+                    <div class="form-control" style="pointer-events:none;opacity:0.8;">{{ request.user.username }}</div>
+                </div>
+                <div>
+                    <div class="form-label">Email</div>
+                    <div class="form-control" style="pointer-events:none;opacity:0.8;">{{ request.user.email }}</div>
+                </div>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% for err in field.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="inline-actions mt-3">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                    <a href="{% url 'accounts:provider_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Manage Services - Provider{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}"><span class="icon">🗓️</span> Schedule</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}" class="active"><span class="icon">🧰</span> Services</a></li>
+                <li><a href="{% url 'appointments:provider_appointments' %}"><span class="icon">📅</span> Appointments</a></li>
+                <li><a href="{% url 'accounts:provider_edit_profile' %}"><span class="icon">👤</span> My Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="flex-between page-header" style="padding:0;margin-bottom:1.5rem;">
+            <div>
+                <h1>Manage Services</h1>
+                <p>Create and maintain the services users can book with you.</p>
+            </div>
+            <a href="{% url 'services:provider_service_create' %}" class="btn btn-primary">Add Service</a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ service.service_name }}</div>
+                            <div class="fs-sm text-muted">{{ service.description|truncatewords:12 }}</div>
+                        </td>
+                        <td>{{ service.category.name }}</td>
+                        <td>{% if service.price %}{{ service.price }}{% else %}<span class="text-muted">Not set</span>{% endif %}</td>
+                        <td>{{ service.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="inline-actions">
+                                <a href="{% url 'services:provider_service_edit' service.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                                <a href="{% url 'services:provider_service_delete' service.id %}" class="btn btn-danger btn-sm">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No services created yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if services.has_other_pages %}
+        <div class="pagination">
+            {% if services.has_previous %}<a href="?page={{ services.previous_page_number }}">Prev</a>{% endif %}
+            <span class="current">{{ services.number }} / {{ services.paginator.num_pages }}</span>
+            {% if services.has_next %}<a href="?page={{ services.next_page_number }}">Next</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

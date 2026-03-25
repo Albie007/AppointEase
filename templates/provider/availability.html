@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Schedule & Slots - Provider{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'appointments:manage_availability' %}" class="active"><span class="icon">🗓️</span> Schedule</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}"><span class="icon">🧰</span> Services</a></li>
+                <li><a href="{% url 'appointments:provider_appointments' %}"><span class="icon">📅</span> Appointments</a></li>
+                <li><a href="{% url 'accounts:provider_edit_profile' %}"><span class="icon">👤</span> My Profile</a></li>
+                <li><a href="{% url 'accounts:logout' %}" style="color:#fca5a5;"><span class="icon">🚪</span> Logout</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Schedule & Generated Slots</h1>
+            <p>Define working days, hours, slot duration, and daily booking capacity.</p>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">Weekly Schedule</div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">{{ form.working_days.label }}</label>
+                        <div class="checkbox-grid">
+                            {{ form.working_days }}
+                        </div>
+                        {% for err in form.working_days.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="grid grid-2" style="gap:1rem;">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.start_time.label }}</label>
+                            {{ form.start_time }}
+                            {% for err in form.start_time.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.end_time.label }}</label>
+                            {{ form.end_time }}
+                            {% for err in form.end_time.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="grid grid-2" style="gap:1rem;">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.slot_duration.label }}</label>
+                            {{ form.slot_duration }}
+                            {% for err in form.slot_duration.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.max_appointments_per_day.label }}</label>
+                            {{ form.max_appointments_per_day }}
+                            {% for err in form.max_appointments_per_day.errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.is_active.label }}</label>
+                        <div class="checkbox-inline">{{ form.is_active }} <span class="text-muted fs-sm">Schedule is bookable</span></div>
+                    </div>
+                    {% for err in form.non_field_errors %}<div class="invalid-feedback" style="display:block;">{{ err }}</div>{% endfor %}
+                    <button type="submit" class="btn btn-primary">Save Schedule</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Schedule Summary</div>
+                <div class="admin-summary-row"><span>Working days</span><strong>{{ schedule.working_day_labels|join:", " }}</strong></div>
+                <div class="admin-summary-row"><span>Working hours</span><strong>{{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}</strong></div>
+                <div class="admin-summary-row"><span>Slot duration</span><strong>{{ schedule.slot_duration }} minutes</strong></div>
+                <div class="admin-summary-row"><span>Daily limit</span><strong>{{ schedule.max_appointments_per_day }}</strong></div>
+                <div class="admin-summary-row"><span>Status</span>{% if schedule.is_active %}<span class="badge badge-approved">Active</span>{% else %}<span class="badge badge-rejected">Inactive</span>{% endif %}</div>
+                <div class="mt-3">
+                    <h3 class="section-title" style="font-size:1.1rem;margin-bottom:1rem;">Next 7 Days Preview</h3>
+                    {% if preview_days %}
+                    <div class="preview-stack">
+                        {% for day in preview_days %}
+                        <div class="preview-day">
+                            <div class="fw-bold">{{ day.date|date:"l, M d" }}</div>
+                            <div class="fs-sm text-muted">{{ day.count }} slot(s) generated</div>
+                            <div class="slot-chip-row">
+                                {% for slot in day.slots %}
+                                <span class="slot-chip">{{ slot.start_time|time:"H:i" }}</span>
+                                {% empty %}
+                                <span class="text-muted fs-sm">No slots</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state" style="padding:2rem 1rem;">
+                        <div class="icon">🗓️</div>
+                        <h3>No working days configured</h3>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="flex-between mb-2">
+                <h2 class="section-title" style="margin-bottom:0;">Generated Slot Inventory</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        <tr>
+                            <td>{{ slot.date }}</td>
+                            <td>{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</td>
+                            <td>{% if slot.is_booked %}<span class="badge badge-pending">Booked</span>{% else %}<span class="badge badge-approved">Available</span>{% endif %}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No generated slots yet. Save a schedule first.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if slots.has_other_pages %}
+            <div class="pagination">
+                {% if slots.has_previous %}<a href="?page={{ slots.previous_page_number }}">Prev</a>{% endif %}
+                <span class="current">{{ slots.number }} / {{ slots.paginator.num_pages }}</span>
+                {% if slots.has_next %}<a href="?page={{ slots.next_page_number }}">Next</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

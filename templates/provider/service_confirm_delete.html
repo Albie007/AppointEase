@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Delete Service - Provider{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Provider Panel</div>
+            <ul class="sidebar-nav">
+                <li><a href="{% url 'accounts:provider_dashboard' %}"><span class="icon">📊</span> Dashboard</a></li>
+                <li><a href="{% url 'services:provider_service_list' %}" class="active"><span class="icon">🧰</span> Services</a></li>
+            </ul>
+        </div>
+    </aside>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Delete Service</h1>
+        </div>
+        <div class="card" style="max-width:540px;">
+            <p>Delete <strong>{{ service.service_name }}</strong>? This will remove it from future bookings.</p>
+            <form method="post" class="inline-actions mt-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+                <a href="{% url 'services:provider_service_list' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

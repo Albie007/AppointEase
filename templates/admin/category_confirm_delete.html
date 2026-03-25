@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete Category - Admin{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+    {% include 'admin/_sidebar.html' with section='categories' %}
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Delete Category</h1>
+            <p>Review the impact before removing this category from the system.</p>
+        </div>
+        <div class="card" style="max-width:620px;">
+            <div class="alert alert-warning">
+                <i class="fas fa-triangle-exclamation"></i>
+                Deleting <strong>{{ category.name }}</strong> can affect providers and appointment history that reference it.
+            </div>
+            <p class="text-muted mb-3">{{ category.description }}</p>
+            <form method="post" class="inline-actions">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete Category</button>
+                <a href="{% url 'accounts:admin_categories' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

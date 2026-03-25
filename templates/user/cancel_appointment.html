@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Cancel Appointment - AppointEase{% endblock %}
+{% block content %}
+<div class="container" style="padding:4rem 1.5rem;">
+    <div class="card" style="max-width:500px;margin:0 auto;text-align:center;">
+        <div style="font-size:3rem;margin-bottom:1rem;">⚠️</div>
+        <h2>Cancel Appointment?</h2>
+        <p style="color:var(--text-secondary);margin:1rem 0 1.5rem;">
+            Cancel your appointment with <strong>{{
+                appointment.provider.get_full_name|default:appointment.provider.username }}</strong>
+            on <strong>{{ appointment.date|date:"l, F d, Y" }}</strong> at <strong>{{ appointment.time_slot }}</strong>?
+        </p>
+        <div style="display:flex;gap:1rem;justify-content:center;">
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i> Yes, Cancel</button>
+            </form>
+            <a href="{% url 'appointments:my_appointments' %}" class="btn btn-secondary">Keep Appointment</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
